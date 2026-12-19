@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VendorVerify: check the seller before the money moves</title>
+  <meta name="description" content="Lightweight vendor due-diligence for Ghanaian online trade. Check a seller's identity and trading history before money changes hands. Local-first, no account, no tracking.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffb703'/%3E%3Cpath d='M8 17l5 5L24 10' stroke='%2316130c' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Rough ink edge for the verdict stamps -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink-rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
+    </filter>
+  </svg>
+
+  <header class="topbar no-print">
+    <button type="button" class="wordmark" data-nav="dashboard" aria-label="VendorVerify dashboard">
+      <span class="wordmark-tick" aria-hidden="true">✓</span>VENDORVERIFY
+    </button>
+    <nav class="topnav" aria-label="Main">
+      <button type="button" data-nav="dashboard">Dashboard</button>
+      <button type="button" data-nav="vendors">Vendors <span class="nav-count" id="nav-vendor-count"></span></button>
+      <button type="button" data-nav="scoring">How scoring works</button>
+      <button type="button" data-nav="data">Your data</button>
+      <button type="button" class="add-btn" data-add-vendor>ADD A VENDOR</button>
+    </nav>
+  </header>
+
+  <main class="page" id="main" tabindex="-1">
+    <div id="view"></div>
+    <footer class="fine-print no-print">
+      <span id="sample-note" hidden><strong>Sample data.</strong> Fictional sellers.</span>
+      <span>Your records stay in this browser. Nothing is uploaded.</span>
+    </footer>
+  </main>
+
+  <dialog id="vendor-dialog" class="dialog dialog-pass" aria-labelledby="vendor-dialog-title">
+    <form id="vendor-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <div>
+          <h2 id="vendor-dialog-title">New trader's pass</h2>
+          <p class="dialog-sub">Fill in what you have actually seen. The stamp lands as you answer.</p>
+        </div>
+        <div id="vendor-stamp-preview" aria-live="polite"></div>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+      <div class="error-summary" id="vendor-errors" hidden></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-name">Seller name</label>
+          <input id="f-name" name="name" autocomplete="name" required>
+          <p class="field-error" data-error-for="name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone number</label>
+          <input id="f-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" required>
+          <p class="field-error" data-error-for="phone" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-momo">MoMo number <span class="optional">(optional)</span></label>
+          <input id="f-momo" name="momoNumber" inputmode="tel" placeholder="024 123 4567">
+          <p class="field-error" data-error-for="momoNumber" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-network">MoMo network</label>
+          <select id="f-network" name="network"></select>
+          <p class="hint" id="network-hint" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="f-momo-name">MoMo registered name <span class="optional">(optional)</span></label>
+          <input id="f-momo-name" name="momoName" placeholder="Name shown when you start the transfer">
+          <p class="hint" id="momo-name-hint" hidden></p>
+        </div>
+      </div>
+      <details class="quiet-details" id="vendor-more">
+        <summary>More details <span class="optional">(optional)</span></summary>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-business">Business name</label>
+            <input id="f-business" name="businessName">
+          </div>
+          <div class="field">
+            <label for="f-location">Location</label>
+            <input id="f-location" name="location" placeholder="Accra, Osu">
+          </div>
+          <div class="field">
+            <label for="f-category">Category</label>
+            <select id="f-category" name="category"></select>
+          </div>
+          <div class="field">
+            <label for="f-socials">Selling accounts</label>
+            <input id="f-socials" name="socials" placeholder="Instagram @handle, TikTok @handle">
+          </div>
+          <div class="field field-wide">
+            <label for="f-notes">Notes</label>
+            <textarea id="f-notes" name="notes" rows="3" placeholder="What they sell, how they communicate, anything you noticed."></textarea>
+          </div>
+        </div>
+      </details>
+
+      <section class="dialog-checks" aria-labelledby="dialog-checks-title">
+        <h3 id="dialog-checks-title">What was checked</h3>
+        <p class="dialog-sub">Tap a box: tick, cross, question mark.</p>
+        <div id="dialog-checklist"></div>
+      </section>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-ink" id="vendor-submit">Add vendor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="trade-dialog" class="dialog dialog-stub" aria-labelledby="trade-dialog-title">
+    <form id="trade-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <div>
+          <h2 id="trade-dialog-title">Log a trade</h2>
+          </div>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+      <div class="error-summary" id="trade-errors" hidden></div>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="t-item">What was bought</label>
+          <input id="t-item" name="item" placeholder="6 yards Ankara cloth" required>
+          <p class="field-error" data-error-for="item" hidden></p>
+        </div>
+        <div class="field">
+          <label for="t-amount">Amount (GH₵)</label>
+          <input id="t-amount" name="amount" inputmode="decimal" placeholder="450" required>
+          <p class="field-error" data-error-for="amount" hidden></p>
+        </div>
+        <div class="field">
+          <label for="t-date">Date</label>
+          <input id="t-date" name="date" type="date" required>
+          <p class="field-error" data-error-for="date" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="t-outcome">What happened</label>
+          <select id="t-outcome" name="outcome"></select>
+          <p class="field-error" data-error-for="outcome" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="t-notes">Notes <span class="optional">(optional)</span></label>
+          <textarea id="t-notes" name="notes" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-ink">Save trade</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title">
+    <div class="dialog-head">
+      <h2 id="confirm-title">Are you sure?</h2>
+    </div>
+    <p id="confirm-body" class="confirm-body"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-stamp-red" id="confirm-ok">Delete</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"description":"Lightweight vendor due-diligence for Ghanaian online trade. Check a seller's identity and trading history before money changes hands.","license":"MIT","name":"vendorverify","private":true,"scripts":{"start":"python3 -m http.server 4173","test":"node --test tests/logic.test.js"},"type":"module","version":"1.0.0"}
