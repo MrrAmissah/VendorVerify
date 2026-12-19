@@ -3,6 +3,8 @@
 Lightweight vendor due-diligence for Ghanaian online trade. Check a seller's
 identity and trading history before money changes hands.
 
+**Live demo:** https://mrramissah.github.io/VendorVerify/
+
 Buying from Instagram, TikTok, WhatsApp and Facebook sellers is normal in
 Ghana, and so is losing money to a seller who disappears after the MoMo
 payment lands. VendorVerify slows that payment down. You record what you
