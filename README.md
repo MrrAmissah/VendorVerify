@@ -53,10 +53,6 @@ your records never leave your device unless you export them yourself.
 
 ![All passes list: mini pass strips with verdict stamps, search and filters](docs/screenshots/vendors.png)
 
-<p>
-  <img src="docs/screenshots/mobile.png" alt="Vendor list on a phone" width="300">
-</p>
-
 ## Quick start
 
 No build step and no dependencies. Any static file server works:

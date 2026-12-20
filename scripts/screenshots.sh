@@ -17,5 +17,4 @@ shot() {
 shot dashboard.png 1440,1650 "#dashboard"
 shot vendor-detail.png 1440,1950 "#vendor/sample-boateng"
 shot vendors.png 1440,1450 "#vendors"
-shot mobile.png 390,1200 "#vendors"
 echo "Screenshots written to docs/screenshots/"
